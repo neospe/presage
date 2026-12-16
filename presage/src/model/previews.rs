@@ -66,8 +66,14 @@ pub struct PreviewContent {
 }
 
 /// Client for fetching previews: https only, no internal hosts, and a timeout.
+/// Through libsignal-service's proxy when one is set.
 pub fn client_builder() -> reqwest::ClientBuilder {
-    reqwest::Client::builder()
+    let builder = match libsignal_service::proxy::get() {
+        Some(proxy) => reqwest::Client::builder()
+            .proxy(reqwest::Proxy::all(proxy.url().as_str()).expect("validated by Proxy::parse")),
+        None => reqwest::Client::builder(),
+    };
+    builder
         .user_agent("WhatsApp/2")
         .timeout(Duration::from_secs(10))
         .redirect(reqwest::redirect::Policy::custom(|attempt| {
