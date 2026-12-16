@@ -1840,11 +1840,9 @@ impl<S: Store> Manager<S, Registered> {
                 );
             }
             GroupEdit::Unban(target) => {
-                actions.delete_members_banned.push(
-                    operations
-                        .build_unban_action(target)
-                        .map_err(decoding)?,
-                );
+                actions
+                    .delete_members_banned
+                    .push(operations.build_unban_action(target).map_err(decoding)?);
             }
             GroupEdit::AnnouncementsOnly(on) => {
                 actions.modify_announcements_only =
