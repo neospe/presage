@@ -65,6 +65,8 @@ pub enum Error<S: std::error::Error> {
     UnknownGroup,
     #[error("not invited to this group")]
     NotInvited,
+    #[error("not possible for our own account")]
+    OwnAccount,
     #[error("the group's invite link is turned off")]
     InviteLinkClosed,
     #[error("unknown recipient")]

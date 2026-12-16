@@ -1802,6 +1802,62 @@ impl<S: Store> Manager<S, Registered> {
                         .map_err(decoding)?,
                 );
             }
+            GroupEdit::Ban(target) => {
+                if target == ServiceId::Aci(own) || target == ServiceId::Pni(pni) {
+                    return Err(Error::OwnAccount);
+                }
+                if let ServiceId::Aci(aci) = target {
+                    if group.is_member(&aci) {
+                        actions.delete_members.push(
+                            operations
+                                .build_remove_member_action(aci)
+                                .map_err(decoding)?,
+                        );
+                    }
+                    if group.requesting_members.iter().any(|m| m.aci == aci) {
+                        actions.delete_members_pending_admin_approval.push(
+                            operations
+                                .build_remove_requesting_member_action(aci)
+                                .map_err(decoding)?,
+                        );
+                    }
+                }
+                if group
+                    .pending_members
+                    .iter()
+                    .any(|m| m.uuid == target.raw_uuid())
+                {
+                    actions.delete_members_pending_profile_key.push(
+                        operations
+                            .build_remove_pending_member_action(target)
+                            .map_err(decoding)?,
+                    );
+                }
+                actions.add_members_banned.push(
+                    operations
+                        .build_ban_action(target, Self::now())
+                        .map_err(decoding)?,
+                );
+            }
+            GroupEdit::Unban(target) => {
+                actions.delete_members_banned.push(
+                    operations
+                        .build_unban_action(target)
+                        .map_err(decoding)?,
+                );
+            }
+            GroupEdit::AnnouncementsOnly(on) => {
+                actions.modify_announcements_only =
+                    Some(operations.build_modify_announcements_only_action(on));
+            }
+            GroupEdit::AttributesAccess(access) => {
+                actions.modify_attributes_access =
+                    Some(operations.build_modify_attributes_access_action(access));
+            }
+            GroupEdit::MembersAccess(access) => {
+                actions.modify_member_access =
+                    Some(operations.build_modify_members_access_action(access));
+            }
         }
         Ok((actions, told))
     }
@@ -3824,6 +3880,16 @@ pub enum GroupEdit {
     ApproveRequest(Aci),
     /// Turns their request down.
     DenyRequest(Aci),
+    /// Removes them as member, invitee or requester, and keeps them from coming back
+    /// through the invite link.
+    Ban(ServiceId),
+    Unban(ServiceId),
+    /// Only administrators can send messages.
+    AnnouncementsOnly(bool),
+    /// Who may change the title, description, picture and timer: `Member` or `Administrator`.
+    AttributesAccess(AccessRequired),
+    /// Who may add members: `Member` or `Administrator`.
+    MembersAccess(AccessRequired),
 }
 
 /// How [`Manager::join_group`] went.
