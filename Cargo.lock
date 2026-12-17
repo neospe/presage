@@ -2718,7 +2718,7 @@ dependencies = [
 [[package]]
 name = "libsignal-service"
 version = "0.1.0"
-source = "git+https://github.com/whisperfish/libsignal-service-rs?rev=e4b545d588102fb21782c88cfef8e2e9f29d45d4#e4b545d588102fb21782c88cfef8e2e9f29d45d4"
+source = "git+https://github.com/neospe/libsignal-service-rs?rev=8ad3ef389599bbc04f19d4d98bf7eb98a2b188d7#8ad3ef389599bbc04f19d4d98bf7eb98a2b188d7"
 dependencies = [
  "aes 0.9.4",
  "aes-gcm",
@@ -2734,6 +2734,7 @@ dependencies = [
  "hex",
  "hkdf",
  "hmac 0.13.0",
+ "hyper-util",
  "libsignal-account-keys",
  "libsignal-core",
  "libsignal-net",
